@@ -56,6 +56,112 @@ const FormSelect = ({ name, value, onChange, options, placeholder, required = fa
   );
 };
 
+const CUSTOM_OPTION_VALUE = "__custom__";
+
+const FormSelectOrCreate = ({
+  name,
+  value,
+  onChange,
+  options = [],
+  placeholder = "Sélectionnez...",
+  required = false,
+}) => {
+  const [isCustomMode, setIsCustomMode] = useState(false);
+
+  const normalizedOptions = Array.isArray(options) ? [...options] : [];
+  if (
+    value &&
+    value.trim() !== "" &&
+    !normalizedOptions.some((opt) => opt.toLowerCase() === value.trim().toLowerCase())
+  ) {
+    normalizedOptions.unshift(value);
+  }
+
+  const isInvalid = required && (!value || value.toString().trim() === "");
+
+  const emitChange = (nextValue) => {
+    onChange({ target: { name, value: nextValue, type: "text" } });
+  };
+
+  const handleSelectChange = (e) => {
+    const selected = e.target.value;
+    if (selected === CUSTOM_OPTION_VALUE) {
+      setIsCustomMode(true);
+      emitChange("");
+    } else {
+      setIsCustomMode(false);
+      emitChange(selected);
+    }
+  };
+
+  const handleCustomBlur = () => {
+    const trimmed = (value || "").trim();
+    if (!trimmed) return;
+    const existingMatch = normalizedOptions.find(
+      (opt) => opt.toLowerCase() === trimmed.toLowerCase()
+    );
+    if (existingMatch) {
+      emitChange(existingMatch);
+      setIsCustomMode(false);
+    } else if (trimmed !== value) {
+      emitChange(trimmed);
+    }
+  };
+
+  if (isCustomMode) {
+    return (
+      <div className="flex items-center gap-2 w-full max-w-md">
+        <input
+          type="text"
+          name={name}
+          value={value ?? ""}
+          onChange={onChange}
+          onBlur={handleCustomBlur}
+          placeholder="Nouvelle valeur..."
+          className={`flex-1 h-8 px-3 border rounded bg-background text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-primary
+            ${isInvalid ? "border-red-500" : "border-border"}`}
+        />
+        <button
+          type="button"
+          onClick={() => {
+            setIsCustomMode(false);
+            if (!normalizedOptions.includes(value)) {
+              emitChange("");
+            }
+          }}
+          className="px-2.5 h-8 text-xs border border-border rounded text-muted-foreground hover:bg-muted shrink-0"
+        >
+          Liste
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <select
+      name={name}
+      value={value ?? ""}
+      onChange={handleSelectChange}
+      className={`w-full max-w-md h-8 px-3 border rounded bg-background text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-primary
+        ${isInvalid ? "border-red-500" : "border-border"}`}
+    >
+      {required ? (
+        <option value="" disabled>
+          {placeholder}
+        </option>
+      ) : (
+        <option value="">-- Aucun(e) (facultatif) --</option>
+      )}
+      {normalizedOptions.map((opt) => (
+        <option key={opt} value={opt}>
+          {opt}
+        </option>
+      ))}
+      <option value={CUSTOM_OPTION_VALUE}>+ Ajouter une nouvelle valeur...</option>
+    </select>
+  );
+};
+
 const FormTextArea = ({ name, value, onChange, placeholder, rows = 3, required = false }) => {
   const isInvalid = required && value?.toString().trim() === "";
   return (
@@ -71,145 +177,215 @@ const FormTextArea = ({ name, value, onChange, placeholder, rows = 3, required =
   );
 };
 
-const UploadBox = ({ file, setFile, label, subtitle, preview, setPreview, existingUrl }) => (
-  <div className="flex flex-col items-center">
-    <div className="w-28 h-28 border-2 border-dashed border-upload-border rounded flex flex-col items-center justify-center gap-2 hover:border-primary transition-colors bg-background relative overflow-hidden">
-      {preview || existingUrl ? (
-        <div className="relative w-full h-full">
-          <img
-            src={preview || existingUrl}
-            alt="Preview"
-            className="w-full h-full object-cover"
-          />
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setFile(null);
-              setPreview("");
-            }}
-            className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center hover:bg-red-600"
-          >
-            <X className="w-3 h-3" />
-          </button>
-        </div>
-      ) : (
-        <label className="cursor-pointer w-full h-full flex flex-col items-center justify-center">
-          <Upload className="w-6 h-6 text-upload-icon" />
-          <span className="text-xs text-primary font-medium">{label}</span>
-          <input
-            type="file"
-            accept="image/*,application/pdf"
-            className="hidden"
-            onChange={(e) => {
-              const selectedFile = e.target.files?.[0];
-              if (selectedFile) {
-                setFile(selectedFile);
-                // Create preview for images
-                if (selectedFile.type.startsWith('image/')) {
+const isPdfAsset = (url) =>
+  typeof url === "string" &&
+  (url.toLowerCase().includes(".pdf") || url.includes("/raw/upload/"));
+
+const UploadBox = ({ file, setFile, label, subtitle, preview, setPreview, existingUrl, onClearExisting, accept = "image/*,application/pdf" }) => {
+  const hasFile = Boolean(file || preview || existingUrl);
+  const showPdfBadge =
+    (file && (file.type === "application/pdf" || file.name?.toLowerCase().endsWith(".pdf"))) ||
+    (!file && !preview && isPdfAsset(existingUrl));
+
+  return (
+    <div className="flex flex-col items-center">
+      <div className="w-28 h-28 border-2 border-dashed border-upload-border rounded flex flex-col items-center justify-center gap-2 hover:border-primary transition-colors bg-background relative overflow-hidden">
+        {hasFile ? (
+          <div className="relative w-full h-full flex items-center justify-center bg-white">
+            {showPdfBadge ? (
+              <div className="flex flex-col items-center justify-center px-2 text-center">
+                <span className="px-2 py-1 rounded bg-primary-500/10 text-primary-500 font-bold text-xs">
+                  PDF
+                </span>
+                <span className="mt-1 text-[10px] text-gray-600 truncate max-w-24">
+                  {file ? file.name : "Document prêt"}
+                </span>
+              </div>
+            ) : (
+              <img
+                src={preview || existingUrl}
+                alt="Preview"
+                className="w-full h-full object-cover"
+              />
+            )}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setFile(null);
+                setPreview("");
+                if (onClearExisting) onClearExisting();
+              }}
+              className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center hover:bg-red-600"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          </div>
+        ) : (
+          <label className="cursor-pointer w-full h-full flex flex-col items-center justify-center">
+            <Upload className="w-6 h-6 text-upload-icon" />
+            <span className="text-xs text-primary font-medium">{label}</span>
+            <input
+              type="file"
+              accept={accept}
+              className="hidden"
+              onChange={(e) => {
+                const selectedFile = e.target.files?.[0];
+                if (selectedFile) {
+                  setFile(selectedFile);
+                  // Create preview for images
+                  if (selectedFile.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                      setPreview(reader.result);
+                    };
+                    reader.readAsDataURL(selectedFile);
+                  } else {
+                    setPreview(""); // For PDFs, badge is shown
+                  }
+                }
+                e.target.value = "";
+              }}
+            />
+          </label>
+        )}
+      </div>
+      {subtitle && <span className="mt-2 text-xs text-muted-foreground">{subtitle}</span>}
+      {file && <span className="mt-1 text-xs text-primary truncate max-w-28">{file.name}</span>}
+      {!file && existingUrl && <span className="mt-1 text-xs text-green-600">Fichier existant</span>}
+    </div>
+  );
+};
+
+const MultiUploadBox = ({ files, setFiles, label, subtitle, previews, setPreviews, existingUrls = [], onRemoveExisting }) => {
+  const totalCount = existingUrls.length + files.length;
+  const canAddMore = totalCount < 3;
+
+  return (
+    <div className="flex flex-col items-center">
+      <div className="w-36 min-h-28 border-2 border-dashed border-upload-border rounded flex flex-col items-center justify-center gap-2 hover:border-primary transition-colors bg-background relative overflow-hidden p-2">
+        {(previews.length > 0 || existingUrls.length > 0) ? (
+          <div className="w-full h-full space-y-2">
+            <div className="grid grid-cols-2 gap-1.5">
+              {/* Show existing images */}
+              {existingUrls.map((url, idx) => (
+                <div key={`existing-${url}-${idx}`} className="relative">
+                  <img
+                    src={url}
+                    alt={`Existing ${idx}`}
+                    className="w-full h-12 object-cover rounded border border-gray-200"
+                  />
+                  {onRemoveExisting && (
+                    <button
+                      type="button"
+                      onClick={() => onRemoveExisting(idx)}
+                      className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs hover:bg-red-600"
+                      title="Supprimer cette image"
+                    >
+                      <X className="w-2.5 h-2.5" />
+                    </button>
+                  )}
+                </div>
+              ))}
+              {/* Show new previews */}
+              {previews.map((preview, idx) => (
+                <div key={`new-${idx}`} className="relative">
+                  <img
+                    src={preview}
+                    alt={`Preview ${idx}`}
+                    className="w-full h-12 object-cover rounded border border-primary-300"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPreviews(prev => prev.filter((_, i) => i !== idx));
+                      setFiles(prev => prev.filter((_, i) => i !== idx));
+                    }}
+                    className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs hover:bg-red-600"
+                  >
+                    <X className="w-2.5 h-2.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            {canAddMore && (
+              <label className="cursor-pointer w-full py-1 border border-dashed border-primary-400 rounded flex items-center justify-center gap-1 text-[11px] text-primary-500 font-medium hover:bg-primary-50">
+                <Upload className="w-3 h-3" />
+                <span>Ajouter ({3 - totalCount})</span>
+                <input
+                  type="file"
+                  multiple
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const selected = Array.from(e.target.files || []);
+                    if (selected.length + files.length + existingUrls.length > 3) {
+                      alert("Vous ne pouvez pas ajouter plus de 3 images.");
+                      e.target.value = "";
+                      return;
+                    }
+                    setFiles(prev => [...prev, ...selected]);
+                    selected.forEach(file => {
+                      const reader = new FileReader();
+                      reader.onloadend = () => {
+                        setPreviews(prev => [...prev, reader.result]);
+                      };
+                      reader.readAsDataURL(file);
+                    });
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            )}
+          </div>
+        ) : (
+          <label className="cursor-pointer w-full h-full flex flex-col items-center justify-center">
+            <Upload className="w-6 h-6 text-upload-icon" />
+            <span className="text-xs text-primary font-medium text-center">{label}</span>
+            <input
+              type="file"
+              multiple
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const selected = Array.from(e.target.files || []);
+                if (selected.length + files.length + existingUrls.length > 3) {
+                  alert("Vous ne pouvez pas ajouter plus de 3 images.");
+                  e.target.value = "";
+                  return;
+                }
+
+                // Add new files
+                setFiles(prev => [...prev, ...selected]);
+
+                // Create previews
+                selected.forEach(file => {
                   const reader = new FileReader();
                   reader.onloadend = () => {
-                    setPreview(reader.result);
+                    setPreviews(prev => [...prev, reader.result]);
                   };
-                  reader.readAsDataURL(selectedFile);
-                } else {
-                  setPreview(""); // For PDFs, no preview
-                }
-              }
-            }}
-          />
-        </label>
+                  reader.readAsDataURL(file);
+                });
+                e.target.value = "";
+              }}
+            />
+          </label>
+        )}
+      </div>
+      {subtitle && <span className="mt-2 text-xs text-muted-foreground">{subtitle}</span>}
+      {files.length > 0 && (
+        <span className="mt-1 text-xs text-primary text-center max-w-28">
+          {files.length} nouvelle(s)
+        </span>
+      )}
+      {existingUrls.length > 0 && (
+        <span className="mt-1 text-xs text-green-600 text-center">
+          {existingUrls.length} existante(s)
+        </span>
       )}
     </div>
-    {subtitle && <span className="mt-2 text-xs text-muted-foreground">{subtitle}</span>}
-    {file && <span className="mt-1 text-xs text-primary truncate max-w-28">{file.name}</span>}
-    {!file && existingUrl && <span className="mt-1 text-xs text-green-600">Fichier existant</span>}
-  </div>
-);
-
-const MultiUploadBox = ({ files, setFiles, label, subtitle, previews, setPreviews, existingUrls }) => (
-  <div className="flex flex-col items-center">
-    <div className="w-28 h-28 border-2 border-dashed border-upload-border rounded flex flex-col items-center justify-center gap-2 hover:border-primary transition-colors bg-background relative overflow-hidden p-2">
-      {(previews.length > 0 || existingUrls.length > 0) ? (
-        <div className="w-full h-full overflow-y-auto">
-          <div className="grid grid-cols-2 gap-1">
-            {/* Show existing images */}
-            {existingUrls.map((url, idx) => (
-              <div key={`existing-${idx}`} className="relative">
-                <img
-                  src={url}
-                  alt={`Existing ${idx}`}
-                  className="w-full h-10 object-cover rounded"
-                />
-              </div>
-            ))}
-            {/* Show new previews */}
-            {previews.map((preview, idx) => (
-              <div key={`new-${idx}`} className="relative">
-                <img
-                  src={preview}
-                  alt={`Preview ${idx}`}
-                  className="w-full h-10 object-cover rounded"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPreviews(prev => prev.filter((_, i) => i !== idx));
-                    setFiles(prev => prev.filter((_, i) => i !== idx));
-                  }}
-                  className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-xs hover:bg-red-600"
-                >
-                  <X className="w-2 h-2" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <label className="cursor-pointer w-full h-full flex flex-col items-center justify-center">
-          <Upload className="w-6 h-6 text-upload-icon" />
-          <span className="text-xs text-primary font-medium text-center">{label}</span>
-          <input
-            type="file"
-            multiple
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => {
-              const selected = Array.from(e.target.files || []);
-              if (selected.length + files.length + existingUrls.length > 3) {
-                alert("Vous ne pouvez pas ajouter plus de 3 images.");
-                return;
-              }
-
-              // Add new files
-              setFiles(prev => [...prev, ...selected]);
-
-              // Create previews
-              selected.forEach(file => {
-                const reader = new FileReader();
-                reader.onloadend = () => {
-                  setPreviews(prev => [...prev, reader.result]);
-                };
-                reader.readAsDataURL(file);
-              });
-            }}
-          />
-        </label>
-      )}
-    </div>
-    {subtitle && <span className="mt-2 text-xs text-muted-foreground">{subtitle}</span>}
-    {files.length > 0 && (
-      <span className="mt-1 text-xs text-primary text-center max-w-28">
-        {files.length} nouvelle(s)
-      </span>
-    )}
-    {existingUrls.length > 0 && files.length === 0 && (
-      <span className="mt-1 text-xs text-green-600 text-center">
-        {existingUrls.length} existante(s)
-      </span>
-    )}
-  </div>
-);
+  );
+};
 
 const Section = ({ title, children }) => (
   <div className="bg-[#9B59B626] overflow-hidden mb-4">
@@ -263,20 +439,27 @@ export default function AjoutArticle({ articleId }) {
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [categories, setCategories] = useState([]);
+  const [fieldOptions, setFieldOptions] = useState({});
   const [uploadProgress, setUploadProgress] = useState(0);
 
   useEffect(() => {
-    const fetchCategories = async () => {
+    const fetchInitialOptions = async () => {
       try {
-        const response = await CategoryService.getActive();
-        if (response.success) {
-          setCategories(response.data);
+        const [catRes, optRes] = await Promise.all([
+          CategoryService.getActive(),
+          ArticleService.getOptions(),
+        ]);
+        if (catRes.success) {
+          setCategories(catRes.data);
+        }
+        if (optRes.success) {
+          setFieldOptions(optRes.data || {});
         }
       } catch (err) {
-        console.error("Erreur récupération catégories :", err);
+        console.error("Erreur récupération options :", err);
       }
     };
-    fetchCategories();
+    fetchInitialOptions();
   }, []);
 
   useEffect(() => {
@@ -360,13 +543,11 @@ export default function AjoutArticle({ articleId }) {
       { field: "publisher", label: "Maison d'édition" },
       { field: "isbn", label: "ISBN" },
       { field: "category", label: "Catégorie" },
-      { field: "subCategory", label: "Sous-catégorie" },
       { field: "pages", label: "N° de pages" },
       { field: "language", label: "Langue" },
       { field: "type", label: "Type" },
       { field: "dimensions", label: "Dimensions" },
       { field: "collection", label: "Collection" },
-      { field: "schoolLevel", label: "Niveau scolaire" },
       { field: "price", label: "Prix" },
       { field: "stock", label: "Quantité" },
       { field: "description", label: "Description" },
@@ -388,7 +569,7 @@ export default function AjoutArticle({ articleId }) {
       return;
     }
 
-    // Check existing files when editing
+    // Check existing required files when creating/editing (technicalFile & printedFile are optional)
     const isEditing = articleId && articleId !== "new";
     if (!cover && (!isEditing || !existingFiles.cover)) {
       toast.error("La couverture est requise.");
@@ -397,16 +578,6 @@ export default function AjoutArticle({ articleId }) {
     }
     if (!pdfExtrait && (!isEditing || !existingFiles.pdfExtrait)) {
       toast.error("Le PDF extrait est requis.");
-      setLoading(false);
-      return;
-    }
-    if (!technicalFile && (!isEditing || !existingFiles.technicalFile)) {
-      toast.error("La fiche technique est requise.");
-      setLoading(false);
-      return;
-    }
-    if (!printedFile && (!isEditing || !existingFiles.printedFile)) {
-      toast.error("La fiche de lecture est requise.");
       setLoading(false);
       return;
     }
@@ -429,6 +600,16 @@ export default function AjoutArticle({ articleId }) {
           data.append(key, value);
         }
       });
+
+      if (isEditing) {
+        data.append("existingImages", JSON.stringify(existingFiles.images));
+        if (!existingFiles.technicalFile && !technicalFile) {
+          data.append("removeTechnicalFile", "true");
+        }
+        if (!existingFiles.printedFile && !printedFile) {
+          data.append("removePrintedFile", "true");
+        }
+      }
 
       if (cover) data.append("cover", cover);
       images.forEach(img => data.append("images", img));
@@ -491,19 +672,19 @@ export default function AjoutArticle({ articleId }) {
 
         <Section title="Informations générales">
           <FormField label="Titre :" required><FormInput name="title" value={form.title} onChange={handleChange} required /></FormField>
-          <FormField label="Code langue:"><FormInput name="code" value={form.code} onChange={handleChange} /></FormField>
-          <FormField label="Auteur :" required><FormInput name="author" value={form.author} onChange={handleChange} required /></FormField>
-          <FormField label="Maison d'édition :" required><FormInput name="publisher" value={form.publisher} onChange={handleChange} required /></FormField>
+          <FormField label="Code multi-langue :"><FormInput name="code" value={form.code} onChange={handleChange} placeholder="Optionnel : code partagé entre éditions traduites (ex: JARDIN-01)" /></FormField>
+          <FormField label="Auteur :" required><FormSelectOrCreate name="author" value={form.author} onChange={handleChange} options={fieldOptions.author} placeholder="Sélectionnez un auteur" required /></FormField>
+          <FormField label="Maison d'édition :" required><FormSelectOrCreate name="publisher" value={form.publisher} onChange={handleChange} options={fieldOptions.publisher} placeholder="Sélectionnez une maison d'édition" required /></FormField>
           <FormField label="ISBN :" required><FormInput name="isbn" value={form.isbn} onChange={handleChange} required /></FormField>
           <FormField label="Catégorie :" required><FormSelect name="category" value={form.category} onChange={handleChange} options={categories} placeholder="Sélectionnez une catégorie" required /></FormField>
-          <FormField label="Sous-catégorie :" required><FormInput name="subCategory" value={form.subCategory} onChange={handleChange} required /></FormField>
+          <FormField label="Sous-catégorie :"><FormSelectOrCreate name="subCategory" value={form.subCategory} onChange={handleChange} options={fieldOptions.subCategory} /></FormField>
           <FormField label="Âge recommandé :"><FormInput name="recommendedAge" value={form.recommendedAge} onChange={handleChange} /></FormField>
-          <FormField label="Langue :" required><FormInput name="language" value={form.language} onChange={handleChange} required /></FormField>
+          <FormField label="Langue :" required><FormSelectOrCreate name="language" value={form.language} onChange={handleChange} options={fieldOptions.language} placeholder="Sélectionnez une langue" required /></FormField>
           <FormField label="Nombre de pages :" required><FormInput name="pages" value={form.pages} onChange={handleChange} type="number" required /></FormField>
           <FormField label="Dimensions :" required><FormInput name="dimensions" value={form.dimensions} onChange={handleChange} required /></FormField>
-          <FormField label="Type :" required><FormInput name="type" value={form.type} onChange={handleChange} required /></FormField>
-          <FormField label="Collection :" required><FormInput name="collection" value={form.collection} onChange={handleChange} required /></FormField>
-          <FormField label="Niveau scolaire :" required><FormInput name="schoolLevel" value={form.schoolLevel} onChange={handleChange} required /></FormField>
+          <FormField label="Type :" required><FormSelectOrCreate name="type" value={form.type} onChange={handleChange} options={fieldOptions.type} placeholder="Sélectionnez un type" required /></FormField>
+          <FormField label="Collection :" required><FormSelectOrCreate name="collection" value={form.collection} onChange={handleChange} options={fieldOptions.collection} placeholder="Sélectionnez une collection" required /></FormField>
+          <FormField label="Niveau scolaire :"><FormSelectOrCreate name="schoolLevel" value={form.schoolLevel} onChange={handleChange} options={fieldOptions.schoolLevel} /></FormField>
         </Section>
 
         <Section title="Tarification">
@@ -520,6 +701,8 @@ export default function AjoutArticle({ articleId }) {
               preview={coverPreview}
               setPreview={setCoverPreview}
               existingUrl={!cover ? existingFiles.cover : ""}
+              onClearExisting={() => setExistingFiles(prev => ({ ...prev, cover: "" }))}
+              accept="image/*"
             />
           </FormField>
 
@@ -531,7 +714,13 @@ export default function AjoutArticle({ articleId }) {
               subtitle="Gallery"
               previews={imagesPreviews}
               setPreviews={setImagesPreviews}
-              existingUrls={images.length === 0 ? existingFiles.images : []}
+              existingUrls={existingFiles.images}
+              onRemoveExisting={(idx) =>
+                setExistingFiles(prev => ({
+                  ...prev,
+                  images: prev.images.filter((_, i) => i !== idx),
+                }))
+              }
             />
           </FormField>
 
@@ -543,10 +732,12 @@ export default function AjoutArticle({ articleId }) {
               preview={pdfExtraitPreview}
               setPreview={setPdfExtraitPreview}
               existingUrl={!pdfExtrait ? existingFiles.pdfExtrait : ""}
+              onClearExisting={() => setExistingFiles(prev => ({ ...prev, pdfExtrait: "" }))}
+              accept="application/pdf"
             />
           </FormField>
 
-          <FormField label="Fiche technique (PDF) :" required>
+          <FormField label="Fiche technique (PDF) :">
             <UploadBox
               file={technicalFile}
               setFile={setTechnicalFile}
@@ -554,10 +745,12 @@ export default function AjoutArticle({ articleId }) {
               preview={technicalFilePreview}
               setPreview={setTechnicalFilePreview}
               existingUrl={!technicalFile ? existingFiles.technicalFile : ""}
+              onClearExisting={() => setExistingFiles(prev => ({ ...prev, technicalFile: "" }))}
+              accept="application/pdf"
             />
           </FormField>
 
-          <FormField label="Fiche de lecture (PDF) :" required>
+          <FormField label="Fiche de lecture (PDF) :">
             <UploadBox
               file={printedFile}
               setFile={setPrintedFile}
@@ -565,6 +758,8 @@ export default function AjoutArticle({ articleId }) {
               preview={printedFilePreview}
               setPreview={setPrintedFilePreview}
               existingUrl={!printedFile ? existingFiles.printedFile : ""}
+              onClearExisting={() => setExistingFiles(prev => ({ ...prev, printedFile: "" }))}
+              accept="application/pdf"
             />
           </FormField>
         </Section>

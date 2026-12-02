@@ -23,8 +23,9 @@ export default function CardDetail({ article }) {
   const {
     author = "Unknown Author",
     title = "Untitled",
-    description = "No description",
-    cover = "/images/placeholder.jpg",
+    description = "",
+    summary = "",
+    cover = "/images/apa-logo.png",
     images: rawImages = [],
     isbn = "N/A",
     dimensions = "N/A",
@@ -35,12 +36,14 @@ export default function CardDetail({ article }) {
     price = "0.00",
     originalPrice = null,
     stock = 0,
-    objectives = "No objectives provided",
+    objectives = "",
     pdfExtrait = null, // PDF URL
   } = article || {};
 
-  // Ensure images array always has at least the cover
-  const images = rawImages.length > 0 ? rawImages : [cover];
+  // Ensure images array always has valid URLs and at least the cover
+  const cleanedImages = Array.isArray(rawImages) ? rawImages.filter(Boolean) : [];
+  const images = cleanedImages.length > 0 ? cleanedImages : (cover ? [cover] : ["/images/apa-logo.png"]);
+  const speechContent = [description, summary].filter(Boolean).join(". ");
 
   const specs = [
     { label: "ISBN", value: isbn },
@@ -83,15 +86,15 @@ export default function CardDetail({ article }) {
 
   // Estimate duration based on word count (average speaking rate: 150 words/minute)
   useEffect(() => {
-    if (description) {
-      const wordCount = description.split(/\s+/).length;
+    if (speechContent) {
+      const wordCount = speechContent.split(/\s+/).length;
       const estimatedDuration = (wordCount / 150) * 60; // in seconds
       setDuration(estimatedDuration);
     }
-  }, [description]);
+  }, [speechContent]);
 
   const speakText = () => {
-    if (!description) return;
+    if (!speechContent) return;
     window.speechSynthesis.cancel();
 
     const languageMap = {
@@ -106,7 +109,7 @@ export default function CardDetail({ article }) {
 
     const speechLang = languageMap[language] || "fr-FR"; // default to French since your app is French
 
-    const utterance = new window.SpeechSynthesisUtterance(description);
+    const utterance = new window.SpeechSynthesisUtterance(speechContent);
     utterance.lang = speechLang;
     utterance.rate = 1;
     utterance.pitch = 1;
@@ -255,11 +258,23 @@ export default function CardDetail({ article }) {
 
             <div className="space-y-1.5 lg:space-y-2">
               <h3 className="text-base lg:text-lg font-semibold text-primary-300">
-                Présentation et Résumé
+                Présentation
               </h3>
-              <p className="text-xs md:text-sm text-secondary-700 leading-relaxed">
-                {description}
+              <p className="text-xs md:text-sm text-secondary-700 leading-relaxed whitespace-pre-wrap">
+                {description || "Aucune présentation disponible"}
               </p>
+
+              {summary && (
+                <>
+                  <h3 className="text-base lg:text-lg font-semibold text-primary-300 pt-1">
+                    Résumé
+                  </h3>
+                  <p className="text-xs md:text-sm text-secondary-700 leading-relaxed whitespace-pre-wrap">
+                    {summary}
+                  </p>
+                </>
+              )}
+
               {/* Compact Audio Player */}
               <div className="inline-flex items-center gap-2 bg-gray-100 rounded-full px-3 py-1.5 shadow-sm">
                 {/* Play/Pause Button */}
@@ -306,8 +321,8 @@ export default function CardDetail({ article }) {
               <h3 className="text-base lg:text-lg font-semibold text-primary-300">
                 Objectifs Pédagogiques
               </h3>
-              <p className="text-xs md:text-sm text-secondary-700 leading-relaxed">
-                {objectives}
+              <p className="text-xs md:text-sm text-secondary-700 leading-relaxed whitespace-pre-wrap">
+                {objectives || "Aucun objectif pédagogique renseigné"}
               </p>
             </div>
 

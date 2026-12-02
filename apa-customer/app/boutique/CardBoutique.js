@@ -10,22 +10,30 @@ export default function CardBoutique({ article }) {
   const router = useRouter();
   const { addToCart, setIsCartOpen } = useCart();
 
-  const handleVoirPlus = () => {
+  const handleVoirPlus = (e) => {
+    if (e) e.stopPropagation();
     if (!article) return;
     router.push(`/boutique/${article.id}`);
   };
 
-  const handleCommander = () => {
+  const handleCommander = (e) => {
+    if (e) e.stopPropagation();
     if (!article) return;
     addToCart(article, 1);
     setIsCartOpen(true);
   };
 
+  const handleCardKeyDown = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      handleVoirPlus();
+    }
+  };
 
   // Fallbacks if article is undefined
-  const coverSrc = article.cover;
+  const coverSrc = article?.cover || article?.images?.[0] || "/images/apa-logo.png";
   const title = article?.title || "Sans titre";
-  const description = article?.description || "";
+  const description = article?.description || article?.summary || "";
   const stock = article?.stock ?? 0;
   const isOutOfStock = stock <= 0;
 
@@ -40,7 +48,13 @@ export default function CardBoutique({ article }) {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 w-full max-w-xl mx-auto">
+    <div
+      onClick={handleVoirPlus}
+      onKeyDown={handleCardKeyDown}
+      role="link"
+      tabIndex={0}
+      className="bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 w-full max-w-xl mx-auto cursor-pointer"
+    >
       <div className="flex flex-col sm:flex-row gap-5 p-4 md:p-5 items-center sm:items-stretch">
         <div className="relative aspect-2/3 w-48 sm:w-36 md:w-40 rounded-lg overflow-hidden shrink-0 shadow-sm">
           {article?.isBestSeller && (
@@ -56,6 +70,7 @@ export default function CardBoutique({ article }) {
 
 
           <Image
+            key={`${article.id}-${coverSrc}`}
             src={coverSrc}
             alt={title}
             fill

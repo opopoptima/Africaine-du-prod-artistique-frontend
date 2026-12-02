@@ -37,6 +37,18 @@ export const ArticleService = {
   },
 
   /** ----------------------------------------
+   * GET PREDEFINED / EXISTING FIELD OPTIONS
+   * GET /articles/options
+   ---------------------------------------- */
+  getOptions: async () => {
+    const response = await adminApiClient.get("/articles/options");
+    return {
+      success: response.data?.success ?? true,
+      data: response.data?.data ?? {},
+    };
+  },
+
+  /** ----------------------------------------
    * GET ARTICLE BY ID
    * GET /articles/:id
    * Returns: { article, relatedByCollection, relatedByLanguageOrType }

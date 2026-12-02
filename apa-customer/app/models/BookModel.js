@@ -5,9 +5,12 @@ export function BookModel(data) {
     id: data._id || null,
     author: data.author || "Unknown Author",
     title: data.title || "Untitled",
-    description: data.summary || data.description || "No description",
-    cover: data.cover || "/images/default-cover.png",
-    images: data.images?.length ? data.images : [data.cover],
+    description: data.description || "",
+    summary: data.summary || "",
+    cover: data.cover || data.images?.[0] || "/images/apa-logo.png",
+    images: Array.isArray(data.images) && data.images.filter(Boolean).length
+      ? data.images.filter(Boolean)
+      : (data.cover ? [data.cover] : []),
     isbn: data.isbn || "N/A",
     dimensions: data.dimensions || "N/A",
     schoolLevel: data.schoolLevel || "N/A",

@@ -92,30 +92,34 @@ export default function QuantityOrder({ handleCommander, article }) {
           Ajouter au Panier
         </button>
 
-        {/* Download Buttons */}
-        <div className="flex gap-2 sm:gap-3">
-          
-          <button
-            className="flex-1 flex items-center justify-center gap-1 sm:gap-2 px-3 py-2 border-2 border-primary-300 text-primary-300 rounded-full hover:bg-primary-50 transition-colors text-xs sm:text-sm font-medium"
-            onClick={() =>
-              handleDownload(article.technicalFile, "fiche-technique.pdf")
-            }
-          >
-            <IoDownloadOutline className="text-sm sm:text-base" />
-            Fiche technique
-          </button>
+        {/* Download Buttons (shown only when files exist) */}
+        {(article?.technicalFile || article?.printedFile) && (
+          <div className="flex gap-2 sm:gap-3">
+            {article?.technicalFile && (
+              <button
+                className="flex-1 flex items-center justify-center gap-1 sm:gap-2 px-3 py-2 border-2 border-primary-300 text-primary-300 rounded-full hover:bg-primary-50 transition-colors text-xs sm:text-sm font-medium"
+                onClick={() =>
+                  handleDownload(article.technicalFile, "fiche-technique.pdf")
+                }
+              >
+                <IoDownloadOutline className="text-sm sm:text-base" />
+                Fiche technique
+              </button>
+            )}
 
-          <button
-            className="flex-1 flex items-center justify-center gap-1 sm:gap-2 px-3 py-2 border-2 border-primary-300 text-primary-300 rounded-full hover:bg-primary-50 transition-colors text-xs sm:text-sm font-medium"
-            onClick={() =>
-              handleDownload(article.printedFile, "fiche-de-lecture.pdf")
-            }
-          >
-            <IoDownloadOutline className="text-sm sm:text-base" />
-            Fiche de lecture
-          </button>
-
-        </div>
+            {article?.printedFile && (
+              <button
+                className="flex-1 flex items-center justify-center gap-1 sm:gap-2 px-3 py-2 border-2 border-primary-300 text-primary-300 rounded-full hover:bg-primary-50 transition-colors text-xs sm:text-sm font-medium"
+                onClick={() =>
+                  handleDownload(article.printedFile, "fiche-de-lecture.pdf")
+                }
+              >
+                <IoDownloadOutline className="text-sm sm:text-base" />
+                Fiche de lecture
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
