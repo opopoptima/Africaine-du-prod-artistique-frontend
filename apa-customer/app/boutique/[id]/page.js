@@ -66,7 +66,7 @@ export default function BookPage() {
             {/* Book Gallery */}
             <div className="flex justify-center sm:justify-start w-auto overflow-x-auto flex-1">
               <BookGallery
-                images={article.images || [article.cover]}
+                images={[article.cover, ...(article.images || []).filter((image) => image && image !== article.cover)]}
                 title={article.title}
               />
             </div>

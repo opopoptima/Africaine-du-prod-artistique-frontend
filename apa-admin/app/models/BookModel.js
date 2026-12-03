@@ -7,7 +7,7 @@ export function BookModel(data) {
     title: data.title || "Untitled",
     description: data.description || "",
     summary: data.summary || "",
-    cover: data.cover || data.images?.[0] || "/images/apa-logo.png",
+    cover: data.cover || "/images/apa-logo.png",
     images: Array.isArray(data.images) && data.images.filter(Boolean).length
       ? data.images.filter(Boolean)
       : (data.cover ? [data.cover] : []),

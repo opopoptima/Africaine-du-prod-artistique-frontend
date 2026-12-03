@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import Image from "next/image";
 import { IoChevronBack, IoChevronForward, IoClose } from "react-icons/io5";
 import { FaPlay, FaPause, FaVolumeUp } from "react-icons/fa";
 import { FaEye } from "react-icons/fa";
@@ -42,7 +41,8 @@ export default function CardDetail({ article }) {
 
   // Ensure images array always has valid URLs and at least the cover
   const cleanedImages = Array.isArray(rawImages) ? rawImages.filter(Boolean) : [];
-  const images = cleanedImages.length > 0 ? cleanedImages : (cover ? [cover] : ["/images/apa-logo.png"]);
+  // Keep the dedicated cover as the first image in the preview gallery.
+  const images = [cover, ...cleanedImages.filter((image) => image !== cover)];
   const speechContent = [description, summary].filter(Boolean).join(". ");
 
   const specs = [
@@ -214,12 +214,10 @@ export default function CardDetail({ article }) {
               onClick={openModal}
             >
               {/* Cover image */}
-              <Image
-                src={images[currentImageIndex]}
+              <img
+                src={cover}
                 alt={`${title} cover`}
-                fill
-                className="object-cover transition-transform duration-300 group-hover:scale-105"
-                sizes="(max-width: 640px) 80vw, (max-width: 1024px) 20rem, 18rem"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
 
               {/* Hover overlay */}
@@ -436,17 +434,14 @@ export default function CardDetail({ article }) {
                 onMouseLeave={handleMouseLeave}
               >
                 <div className="relative w-full h-full overflow-hidden rounded-xl shadow-2xl">
-                  <Image
+                  <img
                     src={images[currentImageIndex]}
                     alt={`${title} - Image ${currentImageIndex + 1}`}
-                    fill
-                    className="object-contain transition-transform duration-500 ease-out"
+                    className="absolute inset-0 w-full h-full object-contain transition-transform duration-500 ease-out"
                     style={{
                       transform: isZoomed ? "scale(2.5)" : "scale(1)",
                       transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`,
                     }}
-                    sizes="92vw"
-                    priority
                   />
                 </div>
               </div>
