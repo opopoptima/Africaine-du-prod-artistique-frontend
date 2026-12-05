@@ -54,6 +54,7 @@ export default function CardDetail({ article }) {
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [pdfFailed, setPdfFailed] = useState(false);
   const [zoomPosition, setZoomPosition] = useState({ x: 50, y: 50 });
   const [isZoomed, setIsZoomed] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -184,6 +185,9 @@ export default function CardDetail({ article }) {
   const handleMouseLeave = () => setIsZoomed(false);
 
   const openModal = () => {
+    // Always preview the cover first when the cover is clicked.
+    setCurrentImageIndex(0);
+    setPdfFailed(false);
     setIsModalOpen(true);
     document.body.style.overflow = "hidden";
   };
@@ -394,13 +398,14 @@ export default function CardDetail({ article }) {
             <IoClose className="size-8" />
           </button>
 
-          {pdfExtrait ? (
+          {pdfExtrait && !pdfFailed ? (
             <PdfFlipBook
               pdfExtrait={pdfExtrait}
               cover={cover}
               title={title}
               author={author}
               onClose={closeModal}
+              onError={() => setPdfFailed(true)}
             />
           ) : (
             <>

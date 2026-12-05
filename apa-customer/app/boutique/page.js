@@ -72,8 +72,24 @@ function BoutiqueContent() {
   }, [filters, search, page, showNewOnly]);
 
   const visibleArticles = useMemo(() => {
-    if (!showNewOnly) return articles;
-    return articles.filter((article) => article.isNew === true);
+    const list = !showNewOnly ? articles : articles.filter((article) => article.isNew === true);
+
+    // Safety net for old covers that were overwritten in storage:
+    // if a cover is shared by several products, use that product's own gallery image instead.
+    const coverCounts = list.reduce((counts, article) => {
+      if (article.cover) counts[article.cover] = (counts[article.cover] || 0) + 1;
+      return counts;
+    }, {});
+
+    return list.map((article) => {
+      if (article.cover && coverCounts[article.cover] > 1) {
+        const fallbackImage = (article.images || []).find(
+          (image) => image && image !== article.cover
+        );
+        if (fallbackImage) return { ...article, cover: fallbackImage };
+      }
+      return article;
+    });
   }, [articles, showNewOnly]);
 
   return (

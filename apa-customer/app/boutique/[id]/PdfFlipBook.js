@@ -18,7 +18,7 @@ const PDFDocument = dynamic(() =>
 
 const PDFPage = dynamic(() => import("react-pdf").then((mod) => mod.Page), { ssr: false });
 
-export default function PdfFlipBook({ pdfExtrait, onClose }) {
+export default function PdfFlipBook({ pdfExtrait, onClose, onError }) {
   const [numPages, setNumPages] = useState(null);
   const [pdfLoading, setPdfLoading] = useState(true);
   const [pdfError, setPdfError] = useState(false);
@@ -33,6 +33,8 @@ export default function PdfFlipBook({ pdfExtrait, onClose }) {
   const onDocumentLoadError = () => {
     setPdfError(true);
     setPdfLoading(false);
+    // Let the parent fall back to the image preview instead of a dead-end.
+    onError?.();
   };
 
   const goToPreviousPage = () => {
