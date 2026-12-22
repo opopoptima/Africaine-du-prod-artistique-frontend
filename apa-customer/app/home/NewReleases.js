@@ -7,6 +7,7 @@ import { Heart, Eye } from "lucide-react";
 import { Badge } from "../components/ui/badge";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "../components/ui/carousel";
 import { ArticleService } from "../services/articleService";
+import { formatPrice } from "../lib/formatPrice";
 
 const BookCard = ({ id, image, title, author, price, originalPrice, isBestSeller }) => (
   <Link href={`/boutique/${id}`}>
@@ -90,8 +91,8 @@ export const NewReleases = () => {
                         image={article.cover}
                         title={article.title}
                         author={article.author}
-                        price={article.price ? `${article.price} dt` : ""}
-                        originalPrice={article.originalPrice ? `${article.originalPrice} dt` : undefined}
+                        price={article.price ? `${formatPrice(article.price)} dt` : ""}
+                        originalPrice={article.originalPrice ? `${formatPrice(article.originalPrice)} dt` : undefined}
                         isBestSeller={article.isBestSeller}
                       />
                     </div>

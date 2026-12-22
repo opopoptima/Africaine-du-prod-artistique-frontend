@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { formatPrice } from "../../lib/formatPrice";
 import { Button } from "@/app/components/button";
 import { Input } from "@/app/components/input";
 import {
@@ -381,7 +382,7 @@ export default function CommandesTable() {
                                             </TableCell>
 
                                             <TableCell className="font-bold text-gray-900">
-                                                {(item.totalPrice || calculateTotal(item)).toFixed(2)} dt
+                                                {formatPrice(item.totalPrice || calculateTotal(item))} dt
                                             </TableCell>
                                             <TableCell>
                                                 {new Date(item.createdAt).toLocaleDateString(

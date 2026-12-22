@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import orderService from "../../services/orderService";
 import { useToast } from "@/app/context/ToastContext";
+import { formatPrice } from "../../lib/formatPrice";
 
 // --- Composants réutilisables ---- //
 
@@ -288,13 +289,13 @@ const FicheCommande = ({ commandeId }) => {
 
             <FormField label="Total à payer :">
               <div className="text-lg font-bold text-primary-500">
-                {(form.totalPrice || (
+                {formatPrice(form.totalPrice || (
                   (form.articles ? form.articles.reduce((acc, item) => {
                     const price = item.priceAtOrder || (item.article?.promo && item.article.promo > 0 ? item.article.promo : item.article?.price || 0);
                     return acc + (price * item.quantity);
                   }, 0) : 0) +
                   (parseFloat(form.livraisonPrice) || 0)
-                )).toFixed(2)} dt
+                ))} dt
               </div>
             </FormField>
           </Section>
@@ -412,10 +413,10 @@ const FicheCommande = ({ commandeId }) => {
                             {item.quantity}
                           </td>
                           <td className="px-4 py-3 text-right">
-                            {(item.priceAtOrder || price).toFixed(2)} dt
+                            {formatPrice(item.priceAtOrder || price)} dt
                           </td>
                           <td className="px-4 py-3 text-right font-bold text-gray-900">
-                            {((item.priceAtOrder || price) * item.quantity).toFixed(2)} dt
+                            {formatPrice((item.priceAtOrder || price) * item.quantity)} dt
                           </td>
                         </tr>
                       );
@@ -432,28 +433,28 @@ const FicheCommande = ({ commandeId }) => {
                   <tr>
                     <td colSpan="4" className="px-4 py-2 text-right">Total Articles :</td>
                     <td className="px-4 py-2 text-right">
-                      {form.articles ? form.articles.reduce((acc, item) => {
+                      {form.articles ? formatPrice(form.articles.reduce((acc, item) => {
                         const price = (item.article?.promo && item.article.promo > 0) ? item.article.promo : (item.article?.price || 0);
                         return acc + (price * item.quantity);
-                      }, 0).toFixed(2) : "0.00"} dt
+                      }, 0)) : formatPrice(0)} dt
                     </td>
                   </tr>
                   <tr>
                     <td colSpan="4" className="px-4 py-2 text-right">Frais de livraison :</td>
                     <td className="px-4 py-2 text-right">
-                      {(parseFloat(form.livraisonPrice) || 0).toFixed(2)} dt
+                      {formatPrice(parseFloat(form.livraisonPrice) || 0)} dt
                     </td>
                   </tr>
                   <tr className="bg-primary-500 text-white">
                     <td colSpan="4" className="px-4 py-3 text-right text-base uppercase tracking-wide">Total à payer :</td>
                     <td className="px-4 py-3 text-right text-lg font-black">
-                      {(form.totalPrice || (
+                      {formatPrice(form.totalPrice || (
                         (form.articles ? form.articles.reduce((acc, item) => {
                           const price = item.priceAtOrder || (item.article?.promo && item.article.promo > 0 ? item.article.promo : item.article?.price || 0);
                           return acc + (price * item.quantity);
                         }, 0) : 0) +
                         (parseFloat(form.livraisonPrice) || 0)
-                      )).toFixed(2)} dt
+                      ))} dt
                     </td>
                   </tr>
                 </tfoot>

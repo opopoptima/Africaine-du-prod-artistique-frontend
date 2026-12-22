@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { formatPrice } from "../../lib/formatPrice";
 import { Button } from "@/app/components/button";
 import { Input } from "@/app/components/input";
 import {
@@ -226,8 +227,8 @@ export default function ArticlesPage() {
                       <TableCell>{item.type || "Non défini"}</TableCell>
                       <TableCell>
                         {item.price && item.price !== "0.00"
-                          ? `${parseFloat(item.price).toFixed(2)} TND`
-                          : item.originalPrice ? `${parseFloat(item.originalPrice).toFixed(2)} TND` : "N/A"}
+                          ? `${formatPrice(item.price)} TND`
+                          : item.originalPrice ? `${formatPrice(item.originalPrice)} TND` : "N/A"}
                       </TableCell>
                       <TableCell>{item.stock || 0}</TableCell>
 

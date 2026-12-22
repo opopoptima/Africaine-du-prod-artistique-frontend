@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { useCart } from '../context/CartContext';
+import { formatPrice } from '../lib/formatPrice';
 import { IoTrashOutline, IoAddOutline, IoRemoveOutline } from 'react-icons/io5';
 
 export default function DetailsCommande({ formData, updateFormData }) {
@@ -47,7 +48,7 @@ export default function DetailsCommande({ formData, updateFormData }) {
                         </div>
                       </td>
                       <td className="px-4 py-4 text-center whitespace-nowrap">
-                        {currentPrice} dt
+                        {formatPrice(currentPrice)} dt
                       </td>
                       <td className="px-4 py-4 text-center">
                         <div className="flex items-center justify-center gap-2">
@@ -69,7 +70,7 @@ export default function DetailsCommande({ formData, updateFormData }) {
                         </div>
                       </td>
                       <td className="px-4 py-4 text-right font-bold text-gray-900 whitespace-nowrap">
-                        {Math.round(currentPrice * item.quantity * 100) / 100} dt
+                        {formatPrice(currentPrice * item.quantity)} dt
                       </td>
                       <td className="px-4 py-4 text-center">
                         <button
@@ -123,7 +124,7 @@ export default function DetailsCommande({ formData, updateFormData }) {
                   </div>
                 </td>
                 <td className="px-4 py-4 text-right font-bold text-gray-900">
-                  {formData.livraisonPrice} dt
+                  {formatPrice(formData.livraisonPrice)} dt
                 </td>
                 <td></td>
               </tr>
@@ -134,7 +135,7 @@ export default function DetailsCommande({ formData, updateFormData }) {
                   Total à payer
                 </td>
                 <td className="px-4 py-4 text-right font-black text-xl text-purple-900 whitespace-nowrap">
-                  {Math.round((cartTotal + formData.livraisonPrice) * 100) / 100} dt
+                  {formatPrice(cartTotal + (Number(formData.livraisonPrice) || 0))} dt
                 </td>
                 <td></td>
               </tr>

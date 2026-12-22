@@ -7,6 +7,7 @@ import CategoryService from "../../services/categoryService";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/app/context/ToastContext";
 import ProgressBar from "../../components/ProgressBar";
+import { formatPrice } from "../../lib/formatPrice";
 
 // ────────────────────────────────────────────────
 // Reusable form components
@@ -21,7 +22,7 @@ const FormField = ({ label, children, required }) => (
   </div>
 );
 
-const FormInput = ({ name, value, onChange, placeholder, type = "text", required = false }) => {
+const FormInput = ({ name, value, onChange, placeholder, type = "text", required = false, step }) => {
   const isInvalid = required && value?.toString().trim() === "";
   return (
     <input
@@ -30,6 +31,7 @@ const FormInput = ({ name, value, onChange, placeholder, type = "text", required
       value={value ?? ""}
       onChange={onChange}
       placeholder={placeholder}
+      step={step}
       className={`w-full max-w-md h-8 px-3 border rounded bg-background text-foreground text-sm focus:outline-none focus:ring-1 focus:ring-primary
         ${isInvalid ? "border-red-500" : "border-border"}`}
     />
@@ -688,8 +690,8 @@ export default function AjoutArticle({ articleId }) {
         </Section>
 
         <Section title="Tarification">
-          <FormField label="Prix :" required><FormInput name="price" value={form.price} onChange={handleChange} type="number" required /></FormField>
-          <FormField label="Promo :"><FormInput name="promo" value={form.promo} onChange={handleChange} type="number" /></FormField>
+          <FormField label="Prix :" required><FormInput name="price" value={form.price} onChange={handleChange} type="number" step="0.001" required /></FormField>
+          <FormField label="Promo :"><FormInput name="promo" value={form.promo} onChange={handleChange} type="number" step="0.001" /></FormField>
         </Section>
 
         <Section title="Images & fichiers">

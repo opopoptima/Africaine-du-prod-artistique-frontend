@@ -85,14 +85,25 @@ export default function FilterForm({ filter, onSuccess, onCancel }) {
         setLoadingOptions(true);
         try {
           const API_URL = process.env.NEXT_PUBLIC_API_URL;
-          const response = await fetch(`${API_URL}/filter-configs/active/frontend`);
-          const result = await response.json();
-          if (result.success) {
-            const fieldData = result.data.find(f => f.field === form.field);
-            if (fieldData) {
-              setForm(prev => ({ ...prev, options: fieldData.values || [] }));
+          let options = [];
+
+          if (form.field === "category") {
+            const response = await fetch(`${API_URL}/categories/active`);
+            const result = await response.json();
+            if (result.success && Array.isArray(result.data)) {
+              options = result.data.map((category) => category.name);
+            }
+          } else if (form.field !== "price") {
+            const response = await fetch(`${API_URL}/articles/options`);
+            const result = await response.json();
+            if (result.success && result.data) {
+              options = Array.isArray(result.data[form.field])
+                ? result.data[form.field]
+                : [];
             }
           }
+
+          setForm(prev => ({ ...prev, options }));
         } catch (err) {
           console.error("Erreur lors du chargement des options :", err);
         } finally {

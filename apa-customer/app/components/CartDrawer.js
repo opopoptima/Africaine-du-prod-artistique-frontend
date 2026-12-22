@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { IoCloseOutline, IoAddOutline, IoRemoveOutline, IoTrashOutline } from 'react-icons/io5';
 import { useCart } from '../context/CartContext';
+import { formatPrice } from '../lib/formatPrice';
 
 export default function CartDrawer() {
     const { cartItems, cartTotal, removeFromCart, updateQuantity, isCartOpen, setIsCartOpen } = useCart();
@@ -89,7 +90,7 @@ export default function CartDrawer() {
                                                         <IoCloseOutline className="text-xl" />
                                                     </button>
                                                 </div>
-                                                <p className="text-primary-500 font-bold mt-1 text-sm">{currentPrice} dt</p>
+                                                <p className="text-primary-500 font-bold mt-1 text-sm">{formatPrice(currentPrice)} dt</p>
                                             </div>
 
                                             {/* Quantity Selector */}
@@ -137,7 +138,7 @@ export default function CartDrawer() {
                         <div className="flex justify-between items-center mb-6">
                             <span className="text-gray-600 font-medium font-bold uppercase tracking-wide">Sous-total</span>
                             <span className="text-2xl font-black text-primary-500 space-x-1">
-                                <span>{cartTotal}</span>
+                                <span>{formatPrice(cartTotal)}</span>
                                 <span className="text-sm font-bold">dt</span>
                             </span>
                         </div>

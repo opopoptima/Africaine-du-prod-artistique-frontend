@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export default function HeroGeneral({ title, showLogo = true }) {
   return (
-    <section className="relative h-[230px] md:h-[260px] overflow-hidden flex items-center">
+    <section className="relative h-[150px] md:h-[180px] overflow-hidden flex items-center">
       
       {/* Background Image with Opacity */}
       <div className="absolute inset-0 z-0">
@@ -31,12 +31,12 @@ export default function HeroGeneral({ title, showLogo = true }) {
 
         {/* Logo PLUS GRAND */}
         {showLogo && (
-          <div className="relative w-32 h-32 md:w-40 md:h-40 lg:w-48 lg:h-48">
+          <div className="relative w-24 h-24 md:w-28 md:h-28 lg:w-32 lg:h-32">
             <Image
               src="/images/apa-logo.png"
               alt="Logo"
               fill
-              sizes="(max-width: 768px) 128px, (max-width: 1024px) 160px, 192px"
+              sizes="(max-width: 768px) 96px, (max-width: 1024px) 112px, 128px"
               className="object-contain"
               priority
             />

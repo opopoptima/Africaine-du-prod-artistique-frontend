@@ -7,6 +7,7 @@ import SalesChartCard from "./components/SalesChartCard";
 import OrdersChartCard from "./components/OrdersChartCard";
 import { KPIService } from "../services/kpiService";
 import { ShoppingBag, DollarSign, Package } from "lucide-react";
+import { formatPrice } from "../lib/formatPrice";
 
 export default function DashboardPage() {
   const today = new Date().toISOString().split("T")[0];
@@ -48,7 +49,7 @@ export default function DashboardPage() {
     },
     {
       icon: DollarSign,
-      value: `${kpi.totalRevenue.toLocaleString()} DT`,
+      value: `${formatPrice(kpi.totalRevenue)} DT`,
       label: "Ventes au total",
       trend: kpi.trendText.revenue,
       isPositive: kpi.trends.revenue >= 0,

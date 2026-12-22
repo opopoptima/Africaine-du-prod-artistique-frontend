@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Card } from "../../components/ui/card";
+import { formatPrice } from "../../lib/formatPrice";
 import { Bar } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -61,7 +62,7 @@ export default function SalesChartCard({ mode, period, kpi }) {
         displayColors: false,
         callbacks: {
           label: function (context) {
-            return `${context.parsed.y.toLocaleString()} DT`;
+            return `${formatPrice(context.parsed.y)} DT`;
           },
         },
       },
@@ -91,7 +92,7 @@ export default function SalesChartCard({ mode, period, kpi }) {
             size: 11,
           },
           callback: function (value) {
-            return value.toLocaleString() + " DT";
+            return formatPrice(value) + " DT";
           },
         },
       },
@@ -120,7 +121,7 @@ export default function SalesChartCard({ mode, period, kpi }) {
       {/* Stats */}
       <div className="mb-6 space-y-2">
         <p className="text-3xl font-bold text-secondary-900">
-          {kpi.totalRevenue.toLocaleString()} DT
+          {formatPrice(kpi.totalRevenue)} DT
         </p>
         <div className="flex items-center gap-2">
           <span
