@@ -53,10 +53,10 @@ export default function CardBoutique({ article }) {
       onKeyDown={handleCardKeyDown}
       role="link"
       tabIndex={0}
-      className="bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 w-full max-w-xl mx-auto cursor-pointer"
+      className="@container bg-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 w-full max-w-xl min-w-0 mx-auto cursor-pointer"
     >
-      <div className="flex flex-col sm:flex-row gap-5 p-4 md:p-5 items-center sm:items-stretch">
-        <div className="relative aspect-2/3 w-48 sm:w-36 md:w-40 rounded-lg overflow-hidden shrink-0 shadow-sm">
+      <div className="flex flex-col @sm:flex-row gap-5 p-4 md:p-5 items-center @sm:items-stretch">
+        <div className="relative aspect-2/3 w-48 @sm:w-36 @md:w-40 rounded-lg overflow-hidden shrink-0 shadow-sm">
           {article?.isBestSeller && (
             <span className="absolute -left-10 top-4 z-10 w-40 -rotate-45 bg-primary-300 py-1 text-center text-xs font-semibold text-white shadow-md">
               Best Seller
@@ -80,12 +80,12 @@ export default function CardBoutique({ article }) {
         </div>
 
 
-        <div className="flex flex-col gap-2 flex-1">
-          <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-primary-500 leading-snug">
+        <div className="flex flex-col gap-2 flex-1 min-w-0 w-full">
+          <h2 className="text-lg @sm:text-xl @md:text-2xl font-bold text-primary-500 leading-snug">
             {title}
           </h2>
 
-          <p className="text-xs sm:text-sm text-secondary-700 leading-relaxed line-clamp-3">
+          <p className="text-xs @sm:text-sm text-secondary-700 leading-relaxed line-clamp-3">
             {description}
           </p>
 
@@ -93,7 +93,7 @@ export default function CardBoutique({ article }) {
             <Button
               size="sm"
               variant="outline"
-              className="flex-1 border-2 rounded-full border-primary-300 text-primary-300 hover:bg-primary-300 hover:text-white text-sm md:text-base"
+              className="flex-1 border-2 rounded-full border-primary-300 text-primary-300 hover:bg-primary-300 hover:text-white text-sm @md:text-base"
               onClick={handleVoirPlus}
             >
               <IoEyeOutline className="w-4 h-4 mr-1" />
@@ -103,7 +103,7 @@ export default function CardBoutique({ article }) {
             <Button
               size="sm"
               disabled={isOutOfStock}
-              className={`flex-1 rounded-full text-sm md:text-base px-3 py-1
+              className={`flex-1 rounded-full text-sm @md:text-base px-3 py-1
                 ${isOutOfStock
                   ? "bg-gray-300 text-gray-600 cursor-not-allowed"
                   : "bg-primary-300 text-white hover:bg-primary-500"

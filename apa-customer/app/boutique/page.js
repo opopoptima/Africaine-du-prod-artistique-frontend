@@ -10,28 +10,7 @@ import HeroGeneral from "../components/HeroGeneral";
 import { ArticleService } from "../services/articleService";
 import { useSearchParams } from "next/navigation";
 
-const MIN_PAGE_SIZE = 6;
-const MAX_PAGE_SIZE = 24;
-const FALLBACK_PAGE_SIZE = 8;
-
-// Load enough articles to fill the main grid on the current screen.
-// On xl screens the grid has 2 columns, so the size is kept even to avoid
-// leaving a lone card on the last row.
-function computePageSize() {
-  if (typeof window === "undefined") return FALLBACK_PAGE_SIZE;
-
-  const width = window.innerWidth;
-  const columns = width >= 1280 ? 2 : 1;
-  const cardHeight = width >= 1280 ? 290 : 300;
-  // Approximate height taken by the header, hero and search bar.
-  const availableHeight = Math.max(window.innerHeight - 380, 360);
-  // Add one extra row so the page is full and the user can scroll naturally.
-  const rows = Math.max(3, Math.ceil(availableHeight / cardHeight) + 1);
-  const raw = columns * rows;
-  const even = columns === 2 && raw % 2 !== 0 ? raw + 1 : raw;
-
-  return Math.min(MAX_PAGE_SIZE, Math.max(MIN_PAGE_SIZE, even));
-}
+const PAGE_SIZE = 10;
 
 function BoutiqueContent() {
   const searchParams = useSearchParams();
@@ -40,7 +19,6 @@ function BoutiqueContent() {
   const [search, setSearch] = useState("");
   const [showNewOnly, setShowNewOnly] = useState(false);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(() => computePageSize());
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
 
@@ -78,31 +56,6 @@ function BoutiqueContent() {
     setPage(1);
   }, [searchParams]);
 
-  // Keep the page size adapted to the viewport so the main area stays filled.
-  useEffect(() => {
-    let resizeTimer;
-    const handleResize = () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        setPageSize((prev) => {
-          const next = computePageSize();
-          return prev === next ? prev : next;
-        });
-      }, 200);
-    };
-
-    window.addEventListener("resize", handleResize);
-    return () => {
-      clearTimeout(resizeTimer);
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
-
-  // A page size change invalidates the current page number.
-  useEffect(() => {
-    setPage(1);
-  }, [pageSize]);
-
   useEffect(() => {
     let cancelled = false;
 
@@ -132,7 +85,7 @@ function BoutiqueContent() {
       try {
         const res = await ArticleService.getAll({
           page,
-          limit: pageSize,
+          limit: PAGE_SIZE,
           q: search,
           filters: activeFilters,
         });
@@ -169,7 +122,7 @@ function BoutiqueContent() {
     return () => {
       cancelled = true;
     };
-  }, [filters, search, page, pageSize, showNewOnly]);
+  }, [filters, search, page, showNewOnly]);
 
   const visibleArticles = useMemo(() => {
     const list = articles;

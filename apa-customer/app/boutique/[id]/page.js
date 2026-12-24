@@ -81,7 +81,7 @@ export default function BookPage() {
 
       {/* Similar articles */}
       {relatedByCollection.length > 0 && (
-        <div className="space-y-10 my-8 px-4 sm:px-8 md:px-16 lg:px-24">
+        <div className="space-y-10 my-8 px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24">
           <h2 className="text-lg sm:text-xl md:text-4xl font-bold text-primary-500 leading-snug text-center">
             Articles similaires
           </h2>
@@ -89,7 +89,7 @@ export default function BookPage() {
           <Carousel opts={{ align: "start", loop: true }} className="w-full">
             <CarouselContent>
               {relatedByCollection.map((item) => (
-                <CarouselItem key={item._id || item.id} className="p-2 basis-full sm:basis-1/2 ">
+                <CarouselItem key={item._id || item.id} className="p-2 basis-full lg:basis-1/2">
                   <CardBoutique article={item} />
                 </CarouselItem>
               ))}
@@ -104,7 +104,7 @@ export default function BookPage() {
 
       {/* Other language */}
       {relatedByLanguage.length > 0 && (
-        <div className="space-y-10 my-8 px-4 sm:px-8 md:px-16 lg:px-24">
+        <div className="space-y-10 my-8 px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24">
           <h2 className="text-lg sm:text-xl md:text-4xl font-bold text-primary-500 leading-snug text-center">
             Disponible dans une autre langue
           </h2>
@@ -112,7 +112,7 @@ export default function BookPage() {
           <Carousel opts={{ align: "start", loop: true }} className="w-full">
             <CarouselContent>
               {relatedByLanguage.map((item) => (
-                <CarouselItem key={item._id || item.id} className="p-2 basis-full sm:basis-1/2 ">
+                <CarouselItem key={item._id || item.id} className="p-2 basis-full lg:basis-1/2">
                   <CardBoutique article={item} />
                 </CarouselItem>
               ))}
