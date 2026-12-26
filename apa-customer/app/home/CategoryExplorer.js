@@ -50,7 +50,7 @@ export default function CategoryExplorer() {
   }
 
   return (
-    <section className="pt-12 px-8 sm:px-8 md:px-16 lg:px-24 xl:px-32 mx-8">
+    <section className="py-12 px-8 sm:px-8 md:px-16 lg:px-24 xl:px-32 mx-8">
       <div className="container mx-auto">
         <div className="text-center mb-8 sm:mb-12">
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-primary-300 mb-4 sm:mb-6">

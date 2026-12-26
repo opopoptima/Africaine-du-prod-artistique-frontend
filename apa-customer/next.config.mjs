@@ -13,7 +13,7 @@ const nextConfig = {
         pathname: '/**',
       },
     ],
-    qualities: [70, 75, 80, 85, 90],
+    qualities: [70, 75, 80, 85, 90, 95],
   },
   async headers() {
     return [

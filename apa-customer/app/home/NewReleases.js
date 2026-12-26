@@ -30,10 +30,10 @@ const BookCard = ({ id, image, title, author, price, originalPrice, isBestSeller
       <div className="mt-4 space-y-1 text-center px-2 sm:px-0">
         <p className="text-sm text-secondary-900">{author}</p>
         <h3 className="font-semibold text-secondary-900 text-sm sm:text-base line-clamp-2 group-hover:text-primary-500 transition-colors uppercase">{title}</h3>
-        <div className="flex justify-center items-center gap-2">
-          <span className="text-lg font-bold text-primary-500">{price}</span>
+        <div className="flex flex-wrap justify-center items-center gap-x-2 gap-y-0.5">
+          <span className="whitespace-nowrap text-lg font-bold text-primary-500">{price}</span>
           {originalPrice && (
-            <span className="text-sm text-secondary-700 line-through">{originalPrice}</span>
+            <span className="whitespace-nowrap text-sm text-secondary-700 line-through">{originalPrice}</span>
           )}
         </div>
       </div>

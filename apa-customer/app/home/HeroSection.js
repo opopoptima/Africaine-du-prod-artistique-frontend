@@ -3,95 +3,94 @@ import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-
 export default function HeroSection() {
   return (
-<section className="relative min-h-[600px] sm:min-h-[600px] md:min-h-[600px] lg:h-[700px] overflow-hidden pt-2 sm:px-8 md:px-16 lg:px-24 xl:px-32 pg-white">
-
-      {/* Background Image with Opacity */}
-      <div className="absolute inset-0 z-0">
+    <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#f7e8f6] via-[#fbf4fb] to-white">
+      {/* Background image (kept responsive and readable behind the text) */}
+      <div className="absolute inset-0 -z-10 overflow-hidden bg-[#faf3f8]">
         <Image
-          src="/images/heroSection/heroSectionImageBackground.jpg"
-          alt="Hero Background"
-          fill
+          src="/images/heroSection/heroSectionImageBackground.png"
+          alt=""
+          width={1514}
+          height={1039}
           sizes="100vw"
-          unoptimized
-          className="object-cover opacity-30 "
-          priority
           quality={90}
+          priority
+          className="h-auto w-full max-w-none opacity-70 lg:h-full lg:object-cover lg:object-center"
         />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/60 via-white/35 to-white/10 lg:bg-gradient-to-r lg:from-white/90 lg:via-white/45 lg:to-white/5" />
       </div>
-      {/* Gradient Overlay: 70% white, 30% purple */}
-      <div className="absolute inset-0 z-[1] bg-gradient-to-r from-white/70 via-white/0 to-[var(--color-primary-300)]/50" />
 
-      {/* Content Container */}
-      <div className="relative z-10 container mx-auto px-6 md:px-12 lg:px-20">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left Content */}
-          <div className=" md:space-y-8">
+      <div className="relative mx-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-8 px-6 py-10 sm:px-10 sm:py-12 md:gap-10 md:px-16 md:py-14 lg:min-h-[700px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 lg:px-24 lg:py-16 xl:px-32">
+        {/* Left Content */}
+        <div className="min-w-0">
+          {/* Main Heading */}
+          <h1 className="text-4xl font-bold leading-[1.12] sm:text-5xl lg:text-6xl xl:text-7xl">
+            <span className="text-primary-300">L&apos;Africaine de Prod Artistique</span>
+          </h1>
 
-            {/* Main Heading */}
-            <h1 className="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold leading-tight">
-              <span className="text-primary-500"></span>
-              <br />
-              <span className="text-primary-300">L&apos;Africaine de Prod Artistique</span>
-            </h1>
+          {/* Description */}
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-secondary-700 sm:mt-5 sm:text-lg md:mt-6 md:text-xl">
+            Des livres qui célèbrent l&apos;imagination et accompagnent l&apos;épanouissement de nos petits lecteurs
+          </p>
 
-            {/* Description */}
-            <p className="text-lg md:text-xl text-secondary-700 max-w-2xl leading-relaxed">
-              Des livres qui célèbrent l&apos;imagination et accompagnent l&apos;épanouissement de nos petits lecteurs
-            </p>
-
-            {/* CTA Buttons */}
-            <Link href="/boutique">
-
-            <div className="flex flex-col sm:flex-row gap-4 pt-4">
-              <Button 
+          {/* CTA Button */}
+          <div className="mt-6 sm:mt-8">
+            <Link href="/boutique" className="inline-flex max-w-full">
+              <Button
                 size="lg"
-                className="bg-[var(--color-secondary-500)] text-white hover:bg-[#c89410] hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl group"
+                className="h-11 max-w-full bg-[var(--color-secondary-500)] px-5 text-sm text-white shadow-lg transition-all duration-300 hover:scale-105 hover:bg-[#c89410] hover:shadow-xl group sm:px-6 sm:text-base"
               >
                 Découvrir notre collection
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
               </Button>
-            </div>
             </Link>
           </div>
+        </div>
 
-          {/* Right Content - Hero Image */}
-          <div className="relative h-[200px] md:h-[400px] lg:h-[600px] flex items-center justify-center">
-            {/* Main Hero Image - Positioned as per Figma */}
-            <div 
-              className="absolute w-[300px] h-[257px] md:w-[300px] md:h-[343px] lg:w-[468px] lg:h-[401px] rounded-full overflow-hidden shadow-2xl z-10 animate-fade-up"
-              style={{
-                transform: 'matrix(-1, 0.01, -0.01, 1, 0, 0)',
-              }}
-            >
+        {/* Right Content - Circular Hero Image */}
+        <div className="flex w-full items-center justify-center lg:justify-end">
+          <div className="relative w-full max-w-[300px] sm:max-w-[340px] md:max-w-[380px] lg:max-w-[440px] xl:max-w-[468px]">
+            {/*
+              The source artwork contains the circle at:
+              center = (49.78% width, 47.53% height), radius = 37.56% of its width.
+              The image is scaled and offset inside this square so the outer white ring
+              lines up exactly with the rounded-full container at every viewport size.
+            */}
+            <div className="relative aspect-square w-full overflow-hidden rounded-full bg-white shadow-2xl shadow-primary-300/30 ring-1 ring-white/70 animate-fade-up">
               <Image
-                src="/images/heroSection/heroSectionImage.jpg"
-                alt="L'Africaine de Prod Artistique"
-                fill
-                sizes="(max-width: 768px) 300px, (max-width: 1024px) 468px, 468px"
-                className="object-cover"
+                src="/images/heroSection/heroSectionImage.png"
+                alt="Une enfant lisant un livre illustré"
+                width={5763}
+                height={4737}
+                sizes="(max-width: 640px) 300px, (max-width: 768px) 340px, (max-width: 1024px) 380px, (max-width: 1280px) 440px, 468px"
                 priority
                 quality={95}
+                className="pointer-events-none absolute max-w-none select-none"
+                style={{
+                  width: "133.14%",
+                  height: "auto",
+                  left: "-16.27%",
+                  top: "-2.03%",
+                }}
               />
             </div>
 
-            {/* Small decorative image positioned to the LEFT of the main image (keeps distance responsively) */}
-            <div className="absolute bottom-8 left-1/2 -translate-x-[140%] md:-translate-x-[160%] lg:-translate-x-[200%] w-16 h-16 md:w-20 md:h-20 lg:w-24 lg:h-24 overflow-hidden z-20 rounded-lg ">
+            {/* Small decorative accent */}
+            <div className="pointer-events-none absolute -bottom-3 -left-3 w-14 -rotate-6 sm:-bottom-4 sm:-left-5 sm:w-16 md:w-20 lg:-bottom-6 lg:-left-8 lg:w-24">
               <Image
                 src="/images/heroSection/image.png"
-                alt="Decorative"
-                fill
-                sizes="(max-width: 768px) 64px, (max-width: 1024px) 80px, 96px"
-                className="object-cover"
+                alt=""
+                width={245}
+                height={238}
+                sizes="(max-width: 640px) 56px, (max-width: 768px) 64px, (max-width: 1024px) 80px, 96px"
                 quality={90}
+                className="h-auto w-full object-contain drop-shadow-lg"
               />
             </div>
           </div>
         </div>
       </div>
-      {/* Bottom Wave Decoration */}
     </section>
   );
 }

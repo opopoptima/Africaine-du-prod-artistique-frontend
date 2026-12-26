@@ -55,7 +55,7 @@ export default function LearningBanner() {
             <div className="absolute top-4 left-1/2 -translate-x-1/2 w-36 md:w-44 lg:w-52 transform rotate-3 hover:rotate-0 transition-all duration-500 hover:scale-110 hover:z-30 animate-float-delayed z-20">
               <div className="relative aspect-[3/4] rounded-lg shadow-2xl overflow-hidden border-4 border-white/30">
                 <Image
-                  src="/images/learningBanner/Imageone for LearningBanner.png"
+                  src="/images/learningBanner/Imageone for LearningBanner.jpg"
                   alt="Book 2"
                   fill
                   className="object-cover"

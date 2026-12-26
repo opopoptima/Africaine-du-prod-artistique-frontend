@@ -36,7 +36,7 @@ export default function HeroSectionAct({ news }) {
       {/* Background */}
       <div className="absolute inset-0 z-0">
         <Image
-          src="/images/heroSection/heroSectionImageBackground.jpg"
+          src="/images/heroSection/heroSectionImageBackground.png"
           alt="Hero Background"
           fill
           className="object-cover object-center opacity-30"
